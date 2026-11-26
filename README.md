@@ -35,36 +35,19 @@ A desktop viewer for the CAD models of a Formula Student car, built as a group p
 ```mermaid
     flowchart LR
       subgraph D[Desktop mode - Qt + VTK]
-        direction LR
+        direction TD
         STL["STL files / folders"] --> T["Tree view"]
         T --> O["Option dialog<br/>name, colour, visibility"]
         T --> F["Shrink / clip filters"]
         T --> V["VTK render window"]
       end
       subgraph R[VR mode]
-        direction LR
+        direction TD
         RT["VR render thread"] --> H["SteamVR headset"]
         C[Controllers] --> RT
       end
-      T -- "copies parts on VR start" --> RT
-      D -- "rotate / stop commands" --> RT
+  D -- "On start - Load STL's<br/>Tree View -> render thread<br/>On stop - End and delete render thread" --> R
 ```
-
-```mermaid
-flowchart TD
-  subgraph D[Desktop app - Qt + VTK]
-    STL["STL files / folders"] --> T["Tree view<br/>(ModelPartList)"]
-    T --> O["Option dialog<br/>name, colour, visibility"]
-    T --> F["Shrink / clip filters"]
-    T --> V["VTK render window"]
-  end
-  subgraph R[VR mode - OpenVR]
-    C["Controllers<br/>(4 headset bindings, 10 actions)"] --> RT["VR render thread<br/>(VRRenderThread)"]
-    RT --> H["SteamVR headset"]
-  end
-  T -- "copies the parts when VR starts" --> RT
-  D -- "rotate / stop commands" --> RT
-  ```
 </details>
 
 ### My Role
