@@ -1,57 +1,89 @@
-# VTK VR CAD Viewer
+<div align="center">
 
-A desktop 3D CAD viewer written in **C++** with **Qt** and **VTK**. You can load STL models of a Formula Student car, organise the parts in a tree view, edit how they look, and view the whole assembly in **virtual reality** through OpenVR/SteamVR.
+  <h1>VTK VR CAD Viewer</h1>
 
-## Features
+  <p>
+    A desktop C++ viewer for a Formula Student car's CAD parts, with a virtual reality mode through SteamVR.
+  </p>
 
-- **STL loading**: open a single STL file, or a whole folder of parts at once
-- **Tree view of model parts**: a custom `QAbstractItemModel` (`ModelPartList` / `ModelPart`) holds the assembly hierarchy
-- **Part editing**: an options dialog to rename a part, change its colour and toggle its visibility, plus removing parts from the scene
-- **VTK filters**: shrink and clip filters you can toggle on parts
-- **Scene lighting** using `vtkLight`
-- **VR mode**: start and stop a VR session from the GUI. The scene is mirrored into an OpenVR renderer running on its own thread (`VRRenderThread`), so the Qt interface stays responsive, and parts can be rotated in VR
-- **VR controller bindings** for HTC Vive, Valve Index (Knuckles), Oculus Touch and HP Motion Controllers
-- **Doxygen documentation** for all classes, [hosted on GitHub Pages](https://onafuwadav.github.io/vtk-vr-cad-viewer/)
+<h4>
+  <a href="https://onafuwadav.github.io/vtk-vr-cad-viewer/">Documentation</a>
+</h4>
+</div>
 
-## Tech stack
+## About the Project
 
-| Area | Tools |
-|------|-------|
-| Language | C++17 |
-| GUI | Qt 6 (Widgets, Qt Creator `.ui` files, signals & slots) |
-| 3D rendering | VTK (STL reader, mappers, actors, filters, lighting) |
-| VR | VTK OpenVR module + SteamVR |
-| Build | CMake 3.16+, Visual Studio |
-| Docs | Doxygen |
+A desktop viewer for the CAD models of a Formula Student car, built as a group project at the University of Nottingham. It has two parts:
+ 
+* **Desktop app:** Load STL parts or whole folder into a tree view in a Qt window rendered with VTK
+* **VR mode:** View the assembly in a SteamVR headset, moving and rotating it with the controllers
+<details>
+  <summary>Features</summary>
+- **STL loading**: Open single STL file or whole folder of parts at once
+- **Tree view of model parts**: Custom `QAbstractItemModel` (`ModelPartList` / `ModelPart`) holds the assembly hierarchy
+- **Part editing**: Options dialog to rename a part, change its colour and toggle its visibility or remove part from the scene
+- **VTK filters**: Toggle shrink and clip filters you can toggle on parts
+- **Scene lighting**
+- **VR mode**: Start and stop VR session where scene is mirrored into an OpenVR renderer running on its own thread so the Qt interface stays responsive
+- **VR controller bindings** for HTC Vive, Valve Index, Oculus Touch and HP Motion Controllers
+- **Doxygen documentation** for all classes [hosted on GitHub Pages](https://onafuwadav.github.io/vtk-vr-cad-viewer/)
+</details>
 
-## Project structure
-
+<details>
+  <summary>Architecture</summary>
+  
+```mermaid
+    flowchart LR
+      subgraph D[Desktop mode - Qt + VTK]
+        direction LR
+        STL["STL files / folders"] --> T["Tree view"]
+        T --> O["Option dialog<br/>name, colour, visibility"]
+        T --> F["Shrink / clip filters"]
+        T --> V["VTK render window"]
+      end
+      subgraph R[VR mode]
+        direction LR
+        RT["VR render thread"] --> H["SteamVR headset"]
+        C[Controllers] --> RT
+      end
+      T -- "copies parts on VR start" --> RT
+      D -- "rotate / stop commands" --> RT
 ```
-src/
-├── main.cpp                 # Application entry point
-├── mainwindow.*             # Main window: render view, tree view, toolbar actions
-├── optiondialog.*           # Dialog for editing a part's name, colour and visibility
-├── ModelPart.*              # One node in the tree: an STL part and its VTK actor
-├── ModelPartList.*          # Tree model (QAbstractItemModel) of all parts
-├── VRRenderThread.*         # Runs the OpenVR render loop on a separate thread
-├── vtk_openvr_*.json        # VR controller action manifest and bindings
-├── icons.qrc, Icons/        # Toolbar icons
-└── CMakeLists.txt
-docs/                        # Doxygen-generated HTML documentation
-```
 
-## Building
+```mermaid
+flowchart TD
+  subgraph D[Desktop app - Qt + VTK]
+    STL["STL files / folders"] --> T["Tree view<br/>(ModelPartList)"]
+    T --> O["Option dialog<br/>name, colour, visibility"]
+    T --> F["Shrink / clip filters"]
+    T --> V["VTK render window"]
+  end
+  subgraph R[VR mode - OpenVR]
+    C["Controllers<br/>(4 headset bindings, 10 actions)"] --> RT["VR render thread<br/>(VRRenderThread)"]
+    RT --> H["SteamVR headset"]
+  end
+  T -- "copies the parts when VR starts" --> RT
+  D -- "rotate / stop commands" --> RT
+  ```
+</details>
 
-**Requirements**
+### My Role
+ 
+* **VR integration lead.** I extended the render thread that runs the OpenVR loop alongside the Qt window and wrote the controller bindings for the VR headsets
+* **Desktop features.** I wrote STL file and folder import into the tree view, per-part colour changes and built the Windows installer.
 
-- Windows with Visual Studio 2022 (64-bit)
-- Qt 6
-- VTK **built from source** with Qt and OpenVR support switched on (`VTK_GROUP_ENABLE_Qt`, `VTK_MODULE_ENABLE_VTK_RenderingOpenVR`)
-- CMake 3.16 or newer
-- SteamVR and a supported headset (only needed for VR mode)
+### Tech Stack
 
-**Steps**
+[![C++][cpp-badge]][cpp-url] [![OpenVR][openvr-badge]][openvr-url] [![Doxygen][doxygen-badge]][doxygen-url] [![CMake][cmake-badge]][cmake-url] [![Qt][qt-badge]][qt-url] [![VTK][vtk-badge]][vtk-url] 
 
+## Getting Started
+
+### Prerequisites
+- Qt 6 and CMake 3.16+
+- VTK built from source with `VTK_GROUP_ENABLE_Qt` and `VTK_MODULE_ENABLE_VTK_RenderingOpenVR` turned on
+- SteamVR and a headset only for VR mode
+
+### Installation
 ```bash
 git clone https://github.com/Onafuwadav/vtk-vr-cad-viewer.git
 cd vtk-vr-cad-viewer/src
@@ -59,20 +91,34 @@ cmake -S . -B build -DCMAKE_PREFIX_PATH="<path-to-Qt>;<path-to-VTK>"
 cmake --build build --config Release
 ```
 
-You can also open the generated Visual Studio solution in `build/` and run it from there. If you run the executable outside Visual Studio, the Qt and VTK DLLs need to be on your `PATH` or next to the `.exe`.
-
 ## Usage
 
-1. Open an STL file or a folder of STL parts from the toolbar or the File menu.
-2. Select a part in the tree, then open **Item Options** to change its name, colour or visibility.
-3. Toggle the **Shrink** or **Clip** filter to change how parts are displayed.
+1. Open an STL file or a folder of STL parts from the toolbar.
+2. Select a part in the tree and open **Item Options** to change its name, colour or visibility.
+3. Toggle the **Shrink** or **Clip** filter on a part.
 4. Click **Start VR** to view the model in your headset, and **Stop VR** to end the session.
 
-## Documentation
+Controller bindings are included for HTC Vive, Valve Index, Oculus Touch and HP Motion Controllers.
 
-The Doxygen class and file reference is hosted at **[onafuwadav.github.io/vtk-vr-cad-viewer](https://onafuwadav.github.io/vtk-vr-cad-viewer/)**. The generated HTML source is in the [`docs/`](docs/) folder.
+## Contact
+
+David Onafuwa: [LinkedIn](https://www.linkedin.com/in/david-onafuwa) · [Donafuwa@outlook.com](mailto:Donafuwa@outlook.com)
 
 ## Acknowledgements
 
-- Template code for `ModelPart`, `ModelPartList` and `VRRenderThread` came from the module materials by P. Evans, University of Nottingham ([Template code](https://github.com/plevans/EEEE2076)).
-- Built by Group 13 as part of group assessment.
+- `ModelPart`, `ModelPartList` and `VRRenderThread` started from module template code by P. Evans, University of Nottingham ([EEEE2076](https://github.com/plevans/EEEE2076))
+
+
+<!-- Tech stack badges -->
+[cpp-badge]: https://img.shields.io/badge/C%2B%2B17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white
+[cpp-url]: https://isocpp.org/
+[qt-badge]: https://img.shields.io/badge/Qt_6-41CD52?style=for-the-badge&logo=qt&logoColor=white
+[qt-url]: https://www.qt.io/
+[vtk-badge]: https://img.shields.io/badge/VTK-1F6EB4?style=for-the-badge
+[vtk-url]: https://vtk.org/
+[openvr-badge]: https://img.shields.io/badge/OpenVR-000000?style=for-the-badge&logo=steam&logoColor=white
+[openvr-url]: https://github.com/ValveSoftware/openvr
+[cmake-badge]: https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white
+[cmake-url]: https://cmake.org/
+[doxygen-badge]: https://img.shields.io/badge/Doxygen-2C4AA8?style=for-the-badge&logo=doxygen&logoColor=white
+[doxygen-url]: https://www.doxygen.nl/
